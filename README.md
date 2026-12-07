@@ -1,4 +1,5 @@
 # RAW-CORE (Vercel 배포용)
+> **Live demo:** https://raw-core.vercel.app — 예시 데이터만 표시합니다 (AI/영구 저장 비활성화).
 
 구조: `public/`(정적 화면) + `api/`(서버리스 함수 3개) + `lib/`. 빌드 단계 없음, 의존성 없음.
 
