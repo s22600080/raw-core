@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAW-CORE</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg:#fff; --bg2:#f7f7f7; --bg3:#f0f0f0; --border:#e5e5e5; --border2:#d0d0d0;
+    --text:#111; --text2:#555; --text3:#999; --text4:#bbb;
+    --accent:#0052ff; --accent-bg:#f0f5ff; --accent2:#00c896;
+    --red:#ff3b3b; --orange:#ff6b35; --yellow:#f5a623;
+    --tag-job:#0052ff; --tag-scholar:#00aa78; --tag-benefit:#e05a00; --tag-notice:#888;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Noto Sans KR',sans-serif; background:var(--bg); color:var(--text); height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column; }
+  button { font-family:inherit; }
+
+  /* TOP BAR */
+  .topbar { min-height:46px; border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:16px; flex-shrink:0; flex-wrap:wrap; }
+  .logo { font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:var(--accent); letter-spacing:.1em; }
+  .logo em { color:var(--border2); font-style:normal; }
+  .topbar-divider { width:1px; height:18px; background:var(--border); }
+  .topbar-stat { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text3); }
+  .topbar-stat b { color:var(--text2); font-weight:500; }
+  .topbar-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+  .sync-btn { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); background:var(--accent-bg); border:1px solid #ccdaff; padding:5px 12px; cursor:pointer; letter-spacing:.04em; transition:all .15s; }
+  .sync-btn:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .sync-btn:disabled { opacity:.5; cursor:default; }
+  .new-badge { font-family:'IBM Plex Mono',monospace; font-size:10px; background:var(--red); color:#fff; padding:2px 7px; font-weight:600; border-radius:2px; }
+  .ai-badge { font-family:'IBM Plex Mono',monospace; font-size:10px; padding:2px 7px; border-radius:2px; background:var(--bg3); color:var(--text3); }
+  .ai-badge.on { background:#e6faf5; color:var(--tag-scholar); }
+  .banner { background:#fff4f4; color:#c22; font-size:12px; padding:7px 20px; border-bottom:1px solid #fcc; display:none; }
+  .banner.show { display:block; }
+  .banner.info { background:var(--accent-bg); color:var(--accent); border-color:#ccdaff; }
+
+  /* LAYOUT */
+  .main { flex:1; display:grid; grid-template-columns:218px 290px 1fr 314px; overflow:hidden; min-height:0; }
+  .mobile-nav { display:none; }
+
+  /* PROFILE */
+  .profile-panel { background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+  .panel-header { padding:13px 14px 10px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .panel-label { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--text4); letter-spacing:.18em; text-transform:uppercase; margin-bottom:1px; }
+  .panel-title { font-size:13px; font-weight:600; }
+  .profile-body { flex:1; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:14px; scrollbar-width:thin; scrollbar-color:var(--border2) transparent; }
+  .profile-section { display:flex; flex-direction:column; gap:7px; }
+  .profile-section-label { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--text4); letter-spacing:.14em; text-transform:uppercase; padding-bottom:5px; border-bottom:1px solid var(--border); }
+  .profile-field { display:flex; flex-direction:column; gap:3px; }
+  .field-label { font-size:10.5px; color:var(--text3); }
+  .field-input, .field-select { font-family:'Noto Sans KR',sans-serif; font-size:12px; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:5px 8px; outline:none; width:100%; transition:border-color .15s; }
+  .field-input:focus, .field-select:focus { border-color:var(--accent); }
+  .field-select { cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 8px center; }
+  .checkbox-group { display:flex; flex-direction:column; gap:3px; }
+  .checkbox-item { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text2); cursor:pointer; padding:2px 0; }
+  .checkbox-item input { width:13px; height:13px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .tags-input-wrap { background:var(--bg); border:1px solid var(--border); padding:5px 7px; display:flex; flex-wrap:wrap; gap:4px; min-height:32px; cursor:text; }
+  .tags-input-wrap:focus-within { border-color:var(--accent); }
+  .tag-chip { font-size:11px; background:var(--accent-bg); color:var(--accent); border:1px solid #ccdaff; padding:1px 6px; display:flex; align-items:center; gap:4px; border-radius:2px; }
+  .tag-chip button { background:none; border:none; cursor:pointer; color:var(--accent); font-size:12px; padding:0; line-height:1; }
+  .tag-chip button:hover { color:var(--red); }
+  .tag-input-field { border:none; outline:none; background:transparent; font-size:12px; color:var(--text); min-width:60px; flex:1; font-family:'Noto Sans KR',sans-serif; }
+  .tag-input-field::placeholder { color:var(--text4); }
+
+  /* FEED */
+  .feed { border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+  .feed-header { padding:11px 14px 9px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .feed-top-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:6px; }
+  .toggle-group { display:flex; gap:4px; }
+  .sort-toggle { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--text3); background:none; border:1px solid var(--border); padding:3px 7px; cursor:pointer; transition:all .15s; letter-spacing:.04em; white-space:nowrap; }
+  .sort-toggle.on { border-color:var(--accent); color:var(--accent); background:var(--accent-bg); }
+  .filter-tabs { display:flex; gap:3px; flex-wrap:wrap; }
+  .filter-tab { font-family:'IBM Plex Mono',monospace; font-size:10px; padding:3px 8px; border:1px solid var(--border); background:transparent; color:var(--text3); cursor:pointer; transition:all .15s; }
+  .filter-tab.active { border-color:var(--accent); color:var(--accent); background:var(--accent-bg); }
+  .filter-tab:hover:not(.active) { color:var(--text2); border-color:var(--border2); }
+  .feed-list { flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border2) transparent; }
+  .feed-empty { padding:30px 14px; text-align:center; color:var(--text3); font-size:12px; line-height:1.7; }
+  .feed-item { padding:10px 14px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .1s; position:relative; }
+  .feed-item:hover { background:var(--bg2); }
+  .feed-item.active { background:var(--accent-bg); border-left:2px solid var(--accent); padding-left:12px; }
+  .feed-item.blocked .item-title, .feed-item.expired .item-title { color:var(--text3); }
+  .item-row1 { display:flex; align-items:center; gap:5px; margin-bottom:4px; }
+  .item-tag { font-family:'IBM Plex Mono',monospace; font-size:9px; padding:1px 6px; font-weight:600; letter-spacing:.05em; border-radius:2px; }
+  .item-tag.job { background:#e8f0ff; color:var(--tag-job); }
+  .item-tag.scholar { background:#e6faf5; color:var(--tag-scholar); }
+  .item-tag.benefit { background:#fff2ec; color:var(--tag-benefit); }
+  .item-tag.notice { background:var(--bg3); color:var(--tag-notice); }
+  .dday { font-family:'IBM Plex Mono',monospace; font-size:10px; margin-left:auto; color:var(--text3); }
+  .dday.soon { color:var(--red); font-weight:600; }
+  .dday.week { color:var(--orange); font-weight:600; }
+  .dday.end { color:var(--text4); text-decoration:line-through; }
+  .match-score { display:flex; align-items:center; gap:3px; }
+  .match-dots { display:flex; gap:2px; }
+  .match-dot { width:5px; height:5px; border-radius:50%; background:var(--border2); }
+  .match-dot.h { background:var(--accent); } .match-dot.m { background:var(--yellow); }
+  .score-text { font-family:'IBM Plex Mono',monospace; font-size:10px; }
+  .score-text.h { color:var(--accent); font-weight:600; } .score-text.m { color:var(--yellow); font-weight:600; }
+  .score-text.l { color:var(--text4); } .score-text.x { color:var(--red); font-weight:600; }
+  .item-title { font-size:12.5px; line-height:1.45; margin-bottom:3px; font-weight:500; }
+  .feed-item:not(.unread) .item-title { color:var(--text2); font-weight:400; }
+  .item-source { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text4); }
+  .match-reasons { display:flex; gap:3px; flex-wrap:wrap; margin:3px 0; }
+  .reason-chip { font-size:10px; padding:1px 5px; background:var(--bg3); color:var(--text3); border-radius:2px; }
+  .reason-chip.hit { background:#e8f0ff; color:var(--accent); }
+  .reason-chip.bad { background:#ffecec; color:var(--red); }
+  .unread-dot { width:5px; height:5px; background:var(--red); border-radius:50%; position:absolute; right:10px; top:13px; }
+
+  /* VIEWER */
+  .viewer { border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+  .viewer-header { padding:15px 22px 12px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .viewer-nav { display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+  .viewer-source { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text3); }
+  .viewer-link { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--accent); margin-left:auto; text-decoration:none; }
+  .viewer-link:hover { text-decoration:underline; }
+  .viewer-title { font-size:17px; font-weight:700; line-height:1.35; margin-bottom:7px; }
+  .viewer-meta-row { display:flex; gap:16px; flex-wrap:wrap; }
+  .viewer-meta { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text3); }
+  .viewer-meta b { color:var(--text2); }
+  .match-summary { margin-top:10px; padding:9px 12px; display:flex; align-items:center; gap:10px; border:1px solid var(--border); }
+  .match-summary.h { background:var(--accent-bg); border-color:#ccdaff; }
+  .match-summary.m { background:#fffbf0; border-color:#ffe0a0; }
+  .match-summary.l { background:var(--bg2); }
+  .match-summary.x { background:#fff4f4; border-color:#fcc; }
+  .match-score-big { font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:700; line-height:1; }
+  .match-summary.h .match-score-big, .match-summary.h .match-summary-title { color:var(--accent); }
+  .match-summary.m .match-score-big, .match-summary.m .match-summary-title { color:var(--yellow); }
+  .match-summary.l .match-score-big, .match-summary.l .match-summary-title { color:var(--text3); }
+  .match-summary.x .match-score-big, .match-summary.x .match-summary-title { color:var(--red); }
+  .match-summary-text { font-size:11px; }
+  .match-summary-title { font-weight:600; margin-bottom:2px; }
+  .match-summary-reasons { color:var(--text2); }
+  .match-summary-reasons b { color:var(--accent); }
+  .match-summary-reasons b.bad { color:var(--red); }
+  .viewer-body { flex:1; overflow-y:auto; padding:20px 22px; scrollbar-width:thin; scrollbar-color:var(--border2) transparent; }
+  .raw-content { font-size:13.5px; line-height:1.85; color:var(--text2); white-space:pre-wrap; word-break:break-word; }
+  .clickable-term { color:var(--accent); border-bottom:1px dashed var(--accent); cursor:pointer; }
+  .clickable-term:hover { opacity:.7; }
+  .viewer-empty { flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; color:var(--text4); }
+  .viewer-empty .big-label { font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.18em; text-transform:uppercase; }
+
+  /* CHAT */
+  .chat { background:var(--bg2); display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+  .chat-header { padding:12px 14px 9px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .chat-context { font-size:11px; color:var(--text3); margin-top:2px; }
+  .chat-context span { color:var(--accent); font-weight:500; }
+  .chat-body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; scrollbar-width:thin; scrollbar-color:var(--border2) transparent; }
+  .chat-empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--text4); padding:20px; text-align:center; }
+  .chat-empty p { font-size:12px; line-height:1.6; }
+  .msg { display:flex; flex-direction:column; gap:2px; animation:fadeUp .2s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(4px); } to { opacity:1; } }
+  .msg-role { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
+  .msg.user .msg-role { color:var(--accent); } .msg.ai .msg-role { color:var(--accent2); }
+  .msg-bubble { font-size:12.5px; line-height:1.65; padding:8px 10px; border:1px solid var(--border); white-space:pre-wrap; word-break:break-word; }
+  .msg.user .msg-bubble { background:var(--bg); } .msg.ai .msg-bubble { background:#fff; color:var(--text2); }
+  .msg.ai .msg-bubble b { color:var(--accent); }
+  .msg.err .msg-bubble { background:#fff4f4; color:#c22; border-color:#fcc; }
+  .typing-indicator { display:flex; gap:4px; align-items:center; padding:8px 10px; }
+  .typing-dot { width:6px; height:6px; background:var(--accent2); border-radius:50%; animation:blink 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay:.2s; } .typing-dot:nth-child(3) { animation-delay:.4s; }
+  @keyframes blink { 0%,100%{opacity:.2} 50%{opacity:1} }
+  .quick-questions { padding:0 14px 8px; display:flex; flex-direction:column; gap:4px; }
+  .quick-q { font-size:11.5px; color:var(--text2); padding:6px 9px; border:1px solid var(--border); cursor:pointer; transition:all .15s; background:var(--bg); text-align:left; }
+  .quick-q:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-bg); }
+  .chat-input-area { padding:10px 14px 12px; border-top:1px solid var(--border); flex-shrink:0; display:flex; gap:8px; }
+  .chat-input { flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); font-family:'Noto Sans KR',sans-serif; font-size:12px; padding:8px 10px; resize:none; outline:none; height:36px; }
+  .chat-input:focus { border-color:var(--accent); }
+  .chat-input:disabled { background:var(--bg3); }
+  .send-btn { font-family:'IBM Plex Mono',monospace; font-size:11px; background:var(--accent); color:#fff; border:none; padding:0 12px; cursor:pointer; font-weight:600; }
+  .send-btn:hover { opacity:.85; }
+  ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:var(--border2); }
+
+  /* RESPONSIVE */
+  @media (max-width:1200px) { .main { grid-template-columns:200px 260px 1fr 280px; } }
+  @media (max-width:900px) {
+    .main { display:block; position:relative; }
+    .main > section { position:absolute; inset:0; display:none; border:none; }
+    .main[data-pane="profile"] .profile-panel,
+    .main[data-pane="feed"] .feed,
+    .main[data-pane="viewer"] .viewer,
+    .main[data-pane="chat"] .chat { display:flex; }
+    .mobile-nav { display:flex; border-top:1px solid var(--border); flex-shrink:0; }
+    .mobile-nav button { flex:1; padding:11px 0; border:none; background:var(--bg); font-size:12px; color:var(--text3); cursor:pointer; border-right:1px solid var(--border); }
+    .mobile-nav button.active { color:var(--accent); font-weight:600; background:var(--accent-bg); }
+    .topbar { padding:6px 12px; gap:10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">RAW<em>—</em>CORE</div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-stat">총 <b id="statTotal">0</b>건</div>
+  <div class="topbar-stat">미열람 <b id="statUnread">0</b>건</div>
+  <div class="topbar-stat">마감 임박 <b id="statSoon">0</b>건</div>
+  <div class="topbar-stat">동기화 <b id="statSync">-</b></div>
+  <div class="topbar-right">
+    <div class="new-badge" id="newBadge" style="display:none"></div>
+    <div class="ai-badge" id="aiBadge">AI OFF</div>
+    <button class="sync-btn" id="syncBtn">⟳ SYNC</button>
+  </div>
+</div>
+<div class="banner" id="banner"></div>
+
+<div class="main" id="main" data-pane="feed">
+
+  <!-- PROFILE -->
+  <section class="profile-panel">
+    <div class="panel-header">
+      <div class="panel-label">// My Profile</div>
+      <div class="panel-title">내 조건 설정 <span style="font-size:10px;color:var(--text4);font-weight:400">자동 저장</span></div>
+    </div>
+    <div class="profile-body">
+      <div class="profile-section">
+        <div class="profile-section-label">기본 정보</div>
+        <div class="profile-field"><div class="field-label">학년</div>
+          <select class="field-select" id="p_grade">
+            <option value="">선택</option><option value="1">1학년</option><option value="2">2학년</option>
+            <option value="3">3학년</option><option value="4">4학년</option><option value="grad">대학원생</option>
+          </select></div>
+        <div class="profile-field"><div class="field-label">전공</div>
+          <input class="field-input" id="p_major" placeholder="예: 컴퓨터공학"></div>
+        <div class="profile-field"><div class="field-label">GPA (4.5 만점)</div>
+          <input class="field-input" id="p_gpa" inputmode="decimal" placeholder="예: 3.8"></div>
+        <div class="profile-field"><div class="field-label">소득분위</div>
+          <select class="field-select" id="p_income">
+            <option value="">모름/미입력</option>
+            <option value="1">1구간</option><option value="2">2구간</option><option value="3">3구간</option><option value="4">4구간</option>
+            <option value="5">5구간</option><option value="6">6구간</option><option value="7">7구간</option><option value="8">8구간</option>
+            <option value="9">9구간</option><option value="10">10구간</option>
+          </select></div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-label">관심 직군</div>
+        <div class="checkbox-group" id="g_jobs">
+          <label class="checkbox-item"><input type="checkbox" value="backend"> 서버/백엔드</label>
+          <label class="checkbox-item"><input type="checkbox" value="ai"> AI/ML</label>
+          <label class="checkbox-item"><input type="checkbox" value="frontend"> 프론트엔드</label>
+          <label class="checkbox-item"><input type="checkbox" value="mobile"> 모바일</label>
+          <label class="checkbox-item"><input type="checkbox" value="data"> 데이터 분석</label>
+        </div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-label">보유 기술스택</div>
+        <div class="tags-input-wrap" id="skillsWrap"><input class="tag-input-field" placeholder="입력 후 Enter"></div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-label">관심 혜택 유형</div>
+        <div class="checkbox-group" id="g_benefits">
+          <label class="checkbox-item"><input type="checkbox" value="transport"> 교통</label>
+          <label class="checkbox-item"><input type="checkbox" value="food"> 식비</label>
+          <label class="checkbox-item"><input type="checkbox" value="sw"> SW/구독</label>
+          <label class="checkbox-item"><input type="checkbox" value="culture"> 문화/여가</label>
+        </div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-label">키워드</div>
+        <div class="tags-input-wrap" id="kwsWrap"><input class="tag-input-field" placeholder="입력 후 Enter"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEED -->
+  <section class="feed">
+    <div class="feed-header">
+      <div class="feed-top-row">
+        <div class="panel-label" style="margin:0">// FEED</div>
+        <div class="toggle-group">
+          <button class="sort-toggle" id="expiredBtn">마감 숨김</button>
+          <button class="sort-toggle on" id="sortBtn">▲ 맞춤 정렬</button>
+        </div>
+      </div>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-cat="all">전체</button>
+        <button class="filter-tab" data-cat="job">취업</button>
+        <button class="filter-tab" data-cat="scholar">장학</button>
+        <button class="filter-tab" data-cat="benefit">혜택</button>
+        <button class="filter-tab" data-cat="notice">학사</button>
+      </div>
+    </div>
+    <div class="feed-list" id="feedList"></div>
+  </section>
+
+  <!-- VIEWER -->
+  <section class="viewer">
+    <div class="viewer-empty" id="viewerEmpty">
+      <div style="font-size:28px;opacity:.12">▣</div>
+      <div class="big-label">공고를 선택하세요</div>
+      <div style="font-size:11px;margin-top:4px">원문이 그대로 표시됩니다</div>
+    </div>
+    <div id="viewerContent" style="display:none;flex-direction:column;height:100%;overflow:hidden;flex:1"></div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="chat">
+    <div class="chat-header">
+      <div class="panel-label">// AI Context Chat</div>
+      <div class="chat-context" id="chatContext">공고 미선택 — <span>대기 중</span></div>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="chat-empty"><div style="font-size:24px;opacity:.15">◈</div><p>공고를 선택하면<br>AI가 활성화됩니다</p></div>
+    </div>
+    <div class="quick-questions" id="quickQuestions" style="display:none"></div>
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chatInput" placeholder="이 공고에 대해 질문하세요..." disabled></textarea>
+      <button class="send-btn" id="sendBtn">전송</button>
+    </div>
+  </section>
+</div>
+
+<nav class="mobile-nav" id="mobileNav">
+  <button data-pane="profile">내 조건</button>
+  <button data-pane="feed" class="active">피드</button>
+  <button data-pane="viewer">원문</button>
+  <button data-pane="chat">AI</button>
+</nav>
+
+<script>
+/* ══ 유틸 ══ */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const CAT = { job:'취업', scholar:'장학', benefit:'혜택', notice:'학사' };
+const LS = { profile:'rawcore.profile.v2', read:'rawcore.read.v2' };
+const GENERIC_QS = ['지원 자격이 어떻게 되나요?', '제출해야 할 서류가 뭔가요?', '내 조건으로 지원 가능한지 알려줘'];
+
+function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+/* ══ 상태 ══ */
+const state = {
+  items: [], lastSync: null, ai: false,
+  profile: Object.assign({ grade:'', major:'', gpa:'', income:'', jobs:[], skills:[], kws:[], benefits:[] }, lsGet(LS.profile, {})),
+  read: new Set(lsGet(LS.read, [])),
+  filter: 'all', sortByMatch: true, hideExpired: true,
+  current: null, history: [], busy: false,
+};
+
+/* ══ 마감일 ══ */
+function daysLeft(deadline) {
+  if (!deadline) return null;
+  const [y, m, d] = deadline.split('-').map(Number);
+  const end = new Date(y, m - 1, d), now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((end - today) / 86400000);
+}
+function ddayInfo(deadline) {
+  const n = daysLeft(deadline);
+  if (n === null) return { label:'상시', cls:'', n:null, expired:false };
+  if (n < 0) return { label:'마감', cls:'end', n, expired:true };
+  if (n === 0) return { label:'D-DAY', cls:'soon', n, expired:false };
+  return { label:'D-' + n, cls: n <= 3 ? 'soon' : n <= 7 ? 'week' : '', n, expired:false };
+}
+function relTime(iso) {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (min < 1) return '방금';
+  if (min < 60) return min + '분 전';
+  if (min < 1440) return Math.floor(min / 60) + '시간 전';
+  return Math.floor(min / 1440) + '일 전';
+}
+
+/* ══ 매칭 ══ */
+function evaluate(item) {
+  const p = state.profile, f = item.mf || {};
+  if (item.category === 'notice') return { score:30, blocked:false, reasons:[{ label:'학사 공지', hit:true }] };
+  let score = 20; const reasons = []; let blocked = false;
+  const gpa = parseFloat(p.gpa), income = parseInt(p.income);
+
+  if (f.grades && f.grades.length && f.grades.length < 5) {
+    if (!p.grade) reasons.push({ label:'학년 미입력' });
+    else if (f.grades.includes(p.grade)) { score += 20; reasons.push({ label:'학년 해당', hit:true }); }
+    else { blocked = true; reasons.push({ label:'학년 대상 아님', bad:true }); }
+  }
+  if (f.minGpa > 0) {
+    if (isNaN(gpa)) reasons.push({ label:`GPA ${f.minGpa}↑ 필요` });
+    else if (gpa >= f.minGpa) { score += 15; reasons.push({ label:`GPA ${f.minGpa}↑ 충족`, hit:true }); }
+    else { blocked = true; reasons.push({ label:`GPA ${f.minGpa} 미달`, bad:true }); }
+  }
+  if (f.maxIncome < 99) {
+    if (isNaN(income)) reasons.push({ label:`소득 ${f.maxIncome}구간↓ 필요` });
+    else if (income <= f.maxIncome) { score += 20; reasons.push({ label:`소득 ${income}구간 해당`, hit:true }); }
+    else { blocked = true; reasons.push({ label:'소득 조건 초과', bad:true }); }
+  }
+  if (f.jobs && f.jobs.length) {
+    const ov = f.jobs.filter((j) => p.jobs.includes(j));
+    if (ov.length) { score += Math.min(30, ov.length * 15); reasons.push({ label:'관심 직군 일치', hit:true }); }
+    else reasons.push({ label:'직군 미일치' });
+  }
+  if (f.skills && f.skills.length) {
+    const mine = p.skills.map((s) => s.toLowerCase());
+    const ov = f.skills.filter((s) => mine.some((m) => m.includes(s) || s.includes(m)));
+    if (ov.length) { score += Math.min(20, ov.length * 10); reasons.push({ label:`스킬 ${ov.length}개 보유`, hit:true }); }
+  }
+  if (f.benefits && f.benefits.length) {
+    if (f.benefits.some((b) => p.benefits.includes(b))) { score += 20; reasons.push({ label:'관심 혜택 유형', hit:true }); }
+  }
+  if (f.kws && f.kws.length && p.kws.length) {
+    const ov = f.kws.filter((k) => p.kws.some((pk) => pk.includes(k) || k.includes(pk)));
+    if (ov.length) { score += Math.min(16, ov.length * 8); reasons.push({ label:'키워드 매칭', hit:true }); }
+  }
+  return { score: Math.max(0, Math.min(100, score)), blocked, reasons };
+}
+function level(ev) { return ev.blocked ? 'x' : ev.score >= 65 ? 'h' : ev.score >= 38 ? 'm' : 'l'; }
+const LV_LABEL = { h:'높음', m:'보통', l:'낮음', x:'지원 불가' };
+
+function dotsHtml(lv) {
+  const fill = { h:3, m:2, l:1, x:0 }[lv];
+  let d = '<div class="match-dots">';
+  for (let i = 0; i < 3; i++) d += `<div class="match-dot ${i < fill ? lv : ''}"></div>`;
+  return d + `</div><span class="score-text ${lv}">${LV_LABEL[lv]}</span>`;
+}
+const reasonHtml = (r) => `<span class="reason-chip ${r.hit ? 'hit' : r.bad ? 'bad' : ''}">${esc(r.label)}</span>`;
+
+/* ══ 피드 ══ */
+function visibleItems() {
+  let list = state.items.map((it) => ({ it, ev: evaluate(it), dd: ddayInfo(it.deadline) }));
+  if (state.filter !== 'all') list = list.filter((x) => x.it.category === state.filter);
+  if (state.hideExpired) list = list.filter((x) => !x.dd.expired);
+  list.sort((a, b) => {
+    if (a.dd.expired !== b.dd.expired) return a.dd.expired ? 1 : -1;
+    if (state.sortByMatch) {
+      if (a.ev.blocked !== b.ev.blocked) return a.ev.blocked ? 1 : -1;
+      if (b.ev.score !== a.ev.score) return b.ev.score - a.ev.score;
+      const da = a.dd.n ?? 9999, db = b.dd.n ?? 9999;
+      return da - db;
+    }
+    return new Date(b.it.collectedAt) - new Date(a.it.collectedAt);
+  });
+  return list;
+}
+
+function renderFeed() {
+  const list = visibleItems();
+  $('feedList').innerHTML = list.length ? list.map(({ it, ev, dd }) => {
+    const lv = level(ev);
+    const chips = ev.reasons.slice(0, 3).map(reasonHtml).join('');
+    const unread = !state.read.has(it.id);
+    return `<div class="feed-item ${unread ? 'unread' : ''} ${ev.blocked ? 'blocked' : ''} ${dd.expired ? 'expired' : ''} ${state.current?.id === it.id ? 'active' : ''}" data-id="${esc(it.id)}">
+      <div class="item-row1">
+        <span class="item-tag ${esc(it.category)}">${esc(CAT[it.category] || '기타')}</span>
+        ${it.category !== 'notice' ? `<div class="match-score">${dotsHtml(lv)}</div>` : ''}
+        <span class="dday ${dd.cls}">${dd.label}</span>
+      </div>
+      <div class="item-title">${esc(it.title)}</div>
+      <div class="match-reasons">${chips}</div>
+      <div class="item-source">${esc(it.source)} · ${relTime(it.collectedAt)}</div>
+      ${unread ? '<div class="unread-dot"></div>' : ''}
+    </div>`;
+  }).join('') : `<div class="feed-empty">표시할 공고가 없습니다.<br>${state.hideExpired ? '‘마감 숨김’을 끄거나 ' : ''}SYNC로 새 공고를 가져오세요.</div>`;
+  renderStats();
+}
+
+function renderStats() {
+  $('statTotal').textContent = state.items.length;
+  $('statUnread').textContent = state.items.filter((i) => !state.read.has(i.id)).length;
+  $('statSoon').textContent = state.items.filter((i) => { const n = daysLeft(i.deadline); return n !== null && n >= 0 && n <= 3; }).length;
+  $('statSync').textContent = state.lastSync ? relTime(state.lastSync) : '-';
+  $('aiBadge').textContent = state.ai ? 'AI ON' : 'AI OFF';
+  $('aiBadge').classList.toggle('on', state.ai);
+}
+
+/* ══ 원문 뷰어 ══ */
+function renderBody(item) {
+  let html = esc(item.body || '');
+  const terms = [...(item.terms || [])].sort((a, b) => b.length - a.length);
+  terms.forEach((t, i) => { html = html.split(esc(t)).join(`\u0001${i}\u0002`); });
+  terms.forEach((t, i) => {
+    html = html.split(`\u0001${i}\u0002`).join(`<span class="clickable-term" data-term="${esc(t)}">${esc(t)}</span>`);
+  });
+  return html;
+}
+
+function renderViewer(item) {
+  $('viewerEmpty').style.display = 'none';
+  const vc = $('viewerContent'); vc.style.display = 'flex';
+  const ev = evaluate(item), lv = level(ev), dd = ddayInfo(item.deadline);
+  const summary = item.category !== 'notice' ? `
+    <div class="match-summary ${lv}">
+      <div class="match-score-big">${ev.blocked ? '✕' : ev.score + '<span style="font-size:12px;font-weight:400;opacity:.5">점</span>'}</div>
+      <div class="match-summary-text">
+        <div class="match-summary-title">내 조건 매칭도 · ${LV_LABEL[lv]}</div>
+        <div class="match-summary-reasons">${ev.reasons.map((r) => r.hit ? `<b>${esc(r.label)}</b>` : r.bad ? `<b class="bad">${esc(r.label)}</b>` : esc(r.label)).join(' · ')}</div>
+      </div>
+    </div>` : '';
+  const link = /^https?:\/\//.test(item.url || '') ? `<a class="viewer-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">원본 링크 →</a>` : '';
+  vc.innerHTML = `
+    <div class="viewer-header">
+      <div class="viewer-nav">
+        <span class="item-tag ${esc(item.category)}">${esc(CAT[item.category] || '기타')}</span>
+        <span class="viewer-source">${esc(item.source)}</span>${link}
+      </div>
+      <div class="viewer-title">${esc(item.title)}</div>
+      <div class="viewer-meta-row">
+        <div class="viewer-meta">마감 <b>${item.deadline ? esc(item.deadline) + ' (' + dd.label + ')' : '상시/미기재'}</b></div>
+        <div class="viewer-meta">수집 <b>${relTime(item.collectedAt)}</b></div>
+        <div class="viewer-meta">원문 보존 <b style="color:var(--accent)">RAW</b></div>
+      </div>${summary}
+    </div>
+    <div class="viewer-body"><div class="raw-content">${renderBody(item)}</div></div>`;
+}
+
+function selectItem(id) {
+  const item = state.items.find((i) => i.id === id); if (!item) return;
+  state.read.add(id); lsSet(LS.read, [...state.read]);
+  state.current = item; state.history = []; state.busy = false;
+  renderFeed(); renderViewer(item); resetChat(item);
+  setPane('viewer');
+}
+
+/* ══ 채팅 ══ */
+function resetChat(item) {
+  $('chatContext').innerHTML = `컨텍스트 주입됨 — <span>${esc(item.title.slice(0, 22))}…</span>`;
+  $('chatInput').disabled = false;
+  $('chatBody').innerHTML = `<div class="chat-empty" style="padding:10px 0"><div style="font-size:18px;opacity:.15">◈</div><p style="font-size:11px">원문이 AI에게 전달되었습니다.<br>무엇이든 질문하세요.</p></div>`;
+  const qs = (item.quickQs && item.quickQs.length ? item.quickQs : GENERIC_QS);
+  const qq = $('quickQuestions'); qq.style.display = 'flex';
+  qq.innerHTML = qs.map((q) => `<button class="quick-q" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+}
+
+function md(text) { return esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+function appendMsg(role, html, cls = '') {
+  const cb = $('chatBody'); cb.querySelector('.chat-empty')?.remove();
+  const div = document.createElement('div'); div.className = `msg ${role} ${cls}`;
+  div.innerHTML = `<div class="msg-role">${role === 'user' ? '나' : 'AI'}</div><div class="msg-bubble">${html}</div>`;
+  cb.appendChild(div); cb.scrollTop = cb.scrollHeight;
+}
+function setTyping(on) {
+  $('typingIndicator')?.remove();
+  if (!on) return;
+  const div = document.createElement('div'); div.id = 'typingIndicator'; div.className = 'msg ai';
+  div.innerHTML = '<div class="msg-role">AI</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  $('chatBody').appendChild(div); $('chatBody').scrollTop = $('chatBody').scrollHeight;
+}
+
+async function sendMessage(text) {
+  const input = $('chatInput');
+  text = (text ?? input.value).trim();
+  if (state.busy || !state.current || !text) return;
+  input.value = '';
+  const item = state.current;
+  appendMsg('user', esc(text)); setTyping(true); state.busy = true;
+  try {
+    const r = await fetch('/api/chat', {
+      method:'POST', headers:{ 'content-type':'application/json' },
+      body: JSON.stringify({ itemId:item.id, question:text, history:state.history, profile:state.profile }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (state.current !== item) return;           // 그 사이 다른 공고로 이동함
+    setTyping(false);
+    if (!r.ok) { appendMsg('ai', esc(j.error || '오류가 발생했습니다'), 'err'); }
+    else {
+      appendMsg('ai', md(j.answer));
+      state.history.push({ role:'user', content:text }, { role:'assistant', content:j.answer });
+    }
+  } catch (e) {
+    if (state.current === item) { setTyping(false); appendMsg('ai', '서버에 연결할 수 없습니다. `npm start`로 실행했는지 확인하세요.', 'err'); }
+  } finally {
+    if (state.current === item) state.busy = false;
+  }
+}
+
+/* ══ 프로필 ══ */
+function saveProfile() { lsSet(LS.profile, state.profile); renderFeed(); if (state.current) renderViewer(state.current); }
+
+function renderTags(key, wrapId) {
+  const wrap = $(wrapId), input = wrap.querySelector('input');
+  wrap.querySelectorAll('.tag-chip').forEach((c) => c.remove());
+  state.profile[key].forEach((t, i) => {
+    const chip = document.createElement('div'); chip.className = 'tag-chip';
+    chip.append(t + ' ');
+    const b = document.createElement('button'); b.textContent = '×'; b.dataset.i = i; b.dataset.key = key;
+    chip.appendChild(b); wrap.insertBefore(chip, input);
+  });
+}
+
+function initProfile() {
+  const p = state.profile;
+  $('p_grade').value = p.grade; $('p_major').value = p.major; $('p_gpa').value = p.gpa; $('p_income').value = p.income;
+  document.querySelectorAll('#g_jobs input').forEach((c) => (c.checked = p.jobs.includes(c.value)));
+  document.querySelectorAll('#g_benefits input').forEach((c) => (c.checked = p.benefits.includes(c.value)));
+  renderTags('skills', 'skillsWrap'); renderTags('kws', 'kwsWrap');
+
+  ['p_grade','p_income'].forEach((id) => $(id).addEventListener('change', () => { state.profile[id.slice(2)] = $(id).value; saveProfile(); }));
+  ['p_major','p_gpa'].forEach((id) => $(id).addEventListener('input', () => { state.profile[id.slice(2)] = $(id).value.trim(); saveProfile(); }));
+  [['g_jobs','jobs'],['g_benefits','benefits']].forEach(([gid, key]) => {
+    $(gid).addEventListener('change', () => {
+      state.profile[key] = [...document.querySelectorAll(`#${gid} input:checked`)].map((c) => c.value); saveProfile();
+    });
+  });
+  [['skillsWrap','skills'],['kwsWrap','kws']].forEach(([wid, key]) => {
+    const wrap = $(wid), input = wrap.querySelector('input');
+    wrap.addEventListener('click', () => input.focus());
+    input.addEventListener('keydown', (e) => {
+      if (e.isComposing || (e.key !== 'Enter' && e.key !== ',')) return;
+      e.preventDefault();
+      const v = input.value.replace(/,/g, '').trim();
+      if (!v || state.profile[key].includes(v)) { input.value = ''; return; }
+      state.profile[key].push(v); input.value = ''; renderTags(key, wid); saveProfile();
+    });
+    wrap.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-i]'); if (!b) return;
+      state.profile[b.dataset.key].splice(+b.dataset.i, 1); renderTags(key, wid); saveProfile();
+    });
+  });
+}
+
+/* ══ 동기화 / 로드 ══ */
+function showBanner(msg, info) {
+  const b = $('banner'); b.textContent = msg || ''; b.classList.toggle('show', !!msg); b.classList.toggle('info', !!info);
+}
+
+async function loadFeed() {
+  try {
+    const r = await fetch('/api/feed'); if (!r.ok) throw new Error();
+    const j = await r.json();
+    state.items = j.items; state.lastSync = j.lastSync; state.ai = j.ai;
+    showBanner(state.ai ? '' : 'AI 비활성: ANTHROPIC_API_KEY 환경변수를 설정하고 서버를 다시 시작하면 채팅과 자동 조건 추출이 켜집니다.', true);
+    if (state.current) state.current = state.items.find((i) => i.id === state.current.id) || null;
+    renderFeed();
+  } catch (e) {
+    showBanner('서버에 연결할 수 없습니다. 터미널에서 `node server.js` 실행 후 http://localhost:3000 으로 접속하세요. (HTML 파일을 직접 열면 동작하지 않습니다)');
+    renderStats();
+  }
+}
+
+async function sync() {
+  const btn = $('syncBtn'); btn.disabled = true; btn.textContent = '⟳ 동기화 중...';
+  const before = new Set(state.items.map((i) => i.id));
+  try {
+    const r = await fetch('/api/sync', { method:'POST' });
+    const j = await r.json();
+    await loadFeed();
+    const added = state.items.filter((i) => !before.has(i.id)).length;
+    const nb = $('newBadge');
+    nb.style.display = added ? '' : 'none'; nb.textContent = 'NEW ' + added;
+    if (j.errors && j.errors.length) showBanner('수집 경고: ' + j.errors.join(' / '));
+    else if (!j.sources) showBanner('활성화된 수집 소스가 없습니다. sources.json 에서 RSS URL을 넣고 "enabled": true 로 바꾸세요.', true);
+  } catch (e) { showBanner('동기화 실패: 서버에 연결할 수 없습니다.'); }
+  btn.disabled = false; btn.textContent = '⟳ SYNC';
+}
+
+/* ══ 모바일 ══ */
+function setPane(p) {
+  $('main').dataset.pane = p;
+  document.querySelectorAll('#mobileNav button').forEach((b) => b.classList.toggle('active', b.dataset.pane === p));
+}
+
+/* ══ 이벤트 ══ */
+$('feedList').addEventListener('click', (e) => { const el = e.target.closest('.feed-item'); if (el) selectItem(el.dataset.id); });
+$('filterTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.filter-tab'); if (!b) return;
+  document.querySelectorAll('.filter-tab').forEach((t) => t.classList.remove('active'));
+  b.classList.add('active'); state.filter = b.dataset.cat; renderFeed();
+});
+$('sortBtn').addEventListener('click', () => {
+  state.sortByMatch = !state.sortByMatch;
+  $('sortBtn').textContent = state.sortByMatch ? '▲ 맞춤 정렬' : '↓ 최신순';
+  $('sortBtn').classList.toggle('on', state.sortByMatch); renderFeed();
+});
+$('expiredBtn').addEventListener('click', () => {
+  state.hideExpired = !state.hideExpired;
+  $('expiredBtn').textContent = state.hideExpired ? '마감 숨김' : '마감 표시';
+  $('expiredBtn').classList.toggle('on', !state.hideExpired); renderFeed();
+});
+$('viewerContent').addEventListener('click', (e) => {
+  const t = e.target.closest('.clickable-term'); if (!t) return;
+  setPane('chat'); sendMessage(`"${t.dataset.term}" 이(가) 무슨 뜻인가요? 이 공고 맥락에서 쉽게 설명해주세요.`);
+});
+$('quickQuestions').addEventListener('click', (e) => { const b = e.target.closest('.quick-q'); if (b) sendMessage(b.dataset.q); });
+$('sendBtn').addEventListener('click', () => sendMessage());
+$('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+});
+$('syncBtn').addEventListener('click', sync);
+$('mobileNav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setPane(b.dataset.pane); });
+setInterval(renderStats, 60000);
+
+initProfile();
+loadFeed();
+</script>
+</body>
+</html>

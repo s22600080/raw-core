@@ -1,0 +1,17 @@
+[
+  {
+    "name": "학교 공지 (예시 - URL을 실제 RSS로 교체)",
+    "url": "https://example.ac.kr/notice/rss.xml",
+    "category": "notice",
+    "fetchBody": false,
+    "limit": 20,
+    "enabled": false
+  },
+  {
+    "name": "채용 공고 (예시 - URL을 실제 RSS로 교체)",
+    "url": "https://example.com/jobs/feed.xml",
+    "fetchBody": true,
+    "limit": 20,
+    "enabled": false
+  }
+]

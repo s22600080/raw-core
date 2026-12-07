@@ -1,0 +1,58 @@
+[
+  {
+    "id": "seed01", "category": "job", "title": "[예시] 개발 인턴십 공개채용 (서버/백엔드, AI/ML)", "source": "예시 데이터 · 채용",
+    "url": "#", "collectedAgoMin": 30, "deadlineIn": 12,
+    "mf": { "grades": ["1","2","3","4"], "minGpa": 0, "maxIncome": 99, "jobs": ["backend","ai"], "skills": ["python","java","pytorch"], "kws": ["인턴십"], "benefits": [] },
+    "terms": ["CI/CD", "MSA"],
+    "quickQs": ["3학년도 지원 가능한가요?", "CI/CD가 뭔가요?", "전형 절차가 어떻게 되나요?"],
+    "body": "모집 개요\n지원 기간: 접수 시작 ~ 마감일 23:59\n근무 기간: 3개월\n모집 직군: 서버/백엔드, iOS, Android, AI/ML\n\n자격 요건\n- 졸업 예정자 또는 기졸업자\n- 학년 제한 없음 (재학 중인 경우 지도교수 확인서 필요)\n\n우대 사항\n- CI/CD 파이프라인 구축 경험자\n- MSA 아키텍처 설계 경험자\n\n전형 절차\n서류 → 코딩 테스트 → 1차 기술 면접 → 2차 컬처핏 면접 → 최종 합격"
+  },
+  {
+    "id": "seed02", "category": "scholar", "title": "[예시] 국가장학금 I유형 신청 안내", "source": "예시 데이터 · 장학",
+    "url": "#", "collectedAgoMin": 90, "deadlineIn": 5,
+    "mf": { "grades": ["1","2","3","4"], "minGpa": 0, "maxIncome": 8, "jobs": [], "skills": [], "kws": ["장학"], "benefits": [] },
+    "terms": ["소득분위", "성적 기준"],
+    "quickQs": ["1학년도 신청 가능한가요?", "소득분위는 어떻게 확인하나요?", "성적 기준이 어떻게 되나요?"],
+    "body": "신청 자격\n- 국내 대학교 재학 중인 학생\n- 소득분위 8구간 이하\n- 직전 학기 12학점 이상 + 성적 기준 충족\n\n지원 금액 (연간)\n- 1~3구간: 최대 520만원\n- 4~6구간: 최대 390만원\n- 7~8구간: 최대 350만원"
+  },
+  {
+    "id": "seed03", "category": "benefit", "title": "[예시] 대학생 교통카드 할인 안내", "source": "예시 데이터 · 혜택",
+    "url": "#", "collectedAgoMin": 1500, "deadlineIn": null,
+    "mf": { "grades": ["1","2","3","4","grad"], "minGpa": 0, "maxIncome": 99, "jobs": [], "skills": [], "kws": ["교통","할인"], "benefits": ["transport"] },
+    "terms": ["마일리지"],
+    "quickQs": ["신청 자격이 어떻게 되나요?", "월 최대 혜택은 얼마인가요?", "신청 방법을 알려주세요"],
+    "body": "제도 개요\n대중교통 이용 시 도보·자전거 이동 거리에 비례해 마일리지를 적립하고, 카드사 추가 할인으로 최대 53% 절감합니다.\n\n신청 자격: 만 19세 이상 ~ 만 39세 이하\n월 최대 혜택: 66,000원 절감\n\n신청 방법\n앱 다운로드 → 카드 신청 → 앱 연동 후 사용"
+  },
+  {
+    "id": "seed04", "category": "job", "title": "[예시] AI 트랙 테크 챌린지 (4주 인턴십)", "source": "예시 데이터 · 채용",
+    "url": "#", "collectedAgoMin": 1600, "deadlineIn": 20,
+    "mf": { "grades": ["1","2","3","4","grad"], "minGpa": 0, "maxIncome": 99, "jobs": ["ai","backend"], "skills": ["python","pytorch"], "kws": ["인턴십","AI"], "benefits": [] },
+    "terms": ["PyTorch", "LLM Fine-tuning"],
+    "quickQs": ["비AI 전공도 지원 가능한가요?", "PyTorch 초급이면 힘든가요?", "기간이 어떻게 되나요?"],
+    "body": "프로그램 개요\nAI 기술을 현직자와 함께 4주간 경험하는 인턴십입니다.\n\n대상: 학부생 / 석·박사 재학생 전체\n\n기술 스택\n- PyTorch 또는 TensorFlow 실사용 경험\n- LLM Fine-tuning 경험자 우대"
+  },
+  {
+    "id": "seed05", "category": "notice", "title": "[예시] 수강신청 일정 및 유의사항 공지", "source": "예시 데이터 · 학사",
+    "url": "#", "collectedAgoMin": 2900, "deadlineIn": 3,
+    "mf": { "grades": ["1","2","3","4","grad"], "minGpa": 0, "maxIncome": 99, "jobs": [], "skills": [], "kws": [], "benefits": [] },
+    "terms": ["선수과목"],
+    "quickQs": ["최대 수강 학점이 몇 학점인가요?", "선수과목 미이수면 어떻게 되나요?"],
+    "body": "수강신청 일정\n- 예비수강신청: 1일차 10:00 ~ 2일차 17:00\n- 본수강신청: 1일차 09:00 ~ 2일차 18:00\n\n유의사항\n- 최대 수강 학점: 21학점 (성적우수자 24학점)\n- 동일 과목 중복 수강 불가\n- 선수과목 미이수 시 자동 취소"
+  },
+  {
+    "id": "seed06", "category": "scholar", "title": "[예시] 교내 우수장학금 신청 — 평점 4.0 이상", "source": "예시 데이터 · 장학",
+    "url": "#", "collectedAgoMin": 4300, "deadlineIn": 9,
+    "mf": { "grades": ["1","2","3","4"], "minGpa": 4.0, "maxIncome": 99, "jobs": [], "skills": [], "kws": ["장학"], "benefits": [] },
+    "terms": [],
+    "quickQs": ["다른 장학금과 중복 수혜가 되나요?", "신청 자격이 어떻게 되나요?"],
+    "body": "신청 자격\n- 직전 학기 평점 4.0 이상 (4.5 만점 기준)\n- 해당 학기 12학점 이상 수강 예정자\n- 타 교내 장학금 중복 수혜 불가\n\n금액: 등록금의 50%"
+  },
+  {
+    "id": "seed07", "category": "scholar", "title": "[예시] 지난 학기 성적우수 장학 (마감됨)", "source": "예시 데이터 · 장학",
+    "url": "#", "collectedAgoMin": 20000, "deadlineIn": -10,
+    "mf": { "grades": ["1","2","3","4"], "minGpa": 0, "maxIncome": 99, "jobs": [], "skills": [], "kws": ["장학"], "benefits": [] },
+    "terms": [],
+    "quickQs": ["신청 자격이 어떻게 되나요?"],
+    "body": "이미 마감된 공고입니다. 기본적으로 '마감 숨김' 상태에서는 목록에 보이지 않습니다."
+  }
+]
