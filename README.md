@@ -1,29 +1,31 @@
-# RAW-CORE
+# RAW-CORE (Vercel 배포용)
+> **Live demo:** https://raw-core.vercel.app — 예시 데이터만 표시합니다 (AI/영구 저장 비활성화).
 
-대학생용 공고 모음: 원문 그대로 보기 + 내 조건 매칭 + 공고별 AI 질의.
+구조: `public/`(정적 화면) + `api/`(서버리스 함수 3개) + `lib/`. 빌드 단계 없음, 의존성 없음.
 
-## 실행 (Node 18 이상, 설치할 패키지 없음)
-    export ANTHROPIC_API_KEY=sk-ant-...   # 없어도 실행됨 (채팅/자동 조건 추출만 꺼짐)
-    node server.js                        # http://localhost:3000
+## 배포 순서
+1. 이 폴더를 GitHub 저장소에 올린다. (또는 `npx vercel` 로 바로 배포)
+2. vercel.com → Add New → Project → 저장소 선택 → Framework Preset 은 **Other** 그대로 → Deploy
+3. **Storage 연결**: Project → Storage → Marketplace 에서 **Upstash Redis** 생성/연결
+   (`KV_REST_API_URL`, `KV_REST_API_TOKEN` 이 자동 주입됨. 이게 없으면 예시 데이터만 보이고 수집 결과는 저장되지 않음)
+4. **환경변수** (Settings → Environment Variables, `.env.example` 참고)
+   - `ANTHROPIC_API_KEY` : AI 채팅 + 공고 자동 구조화
+   - `SITE_PASSWORD`     : `ANTHROPIC_API_KEY` 사용 시 반드시 설정. 미설정 상태에서는 API가 공개되어 크레딧이 소진될 수 있음
+   - `CRON_SECRET`       : 임의의 긴 문자열. 매일 06:00(KST) 자동 수집 인증용
+5. 환경변수 추가 후 **Redeploy**.
+6. `sources.json` 에 RSS/Atom URL 추가 + `"enabled": true` → push (자동 재배포) → 화면의 SYNC 또는 크론이 수집
 
-## 실제 공고 수집
-1. `sources.json` 에 RSS/Atom URL 추가, `"enabled": true`
-   - `fetchBody: true` 면 링크 페이지 본문까지 가져와 원문으로 저장
-   - `category` 를 지정하면 자동 분류 대신 그 값을 사용
-2. 화면의 SYNC 버튼 또는 `node collector.js`
-3. 새 공고는 Claude가 분류·마감일·지원조건(학년/GPA/소득분위/직군/스킬)을 JSON으로 추출 (키 없으면 키워드 휴리스틱)
-   - 추출 모델 변경: `RAWCORE_MODEL=...`
+## 로컬 실행
+    node dev-server.js        # http://localhost:3000  (Redis 없으면 data/items.json 파일 사용)
 
-## 데이터
-- `data/items.json` : 수집 결과 (처음 실행 시 `data/seed.json` 예시 7건으로 생성, 날짜는 오늘 기준)
-- 프로필/읽음 상태는 브라우저 localStorage 에 저장
+## 동작 메모
+- Hobby 요금제의 Cron 은 하루 1회까지라 `vercel.json` 이 매일 1회(UTC 21:00)로 설정돼 있음. Pro 에서는 주기를 줄일 수 있음.
+- 한 번의 동기화는 새 공고를 최대 12건까지 처리하고 나머지는 다음 동기화로 넘김(함수 실행시간 제한 대비).
+- 수동 SYNC 는 5분에 한 번만 실행됨. 저장 공고는 최근 120건 유지.
+- 프로필/읽음 표시는 각자 브라우저(localStorage)에 저장됨.
 
-## 알아둘 점
-- 서버는 127.0.0.1 에만 바인딩됩니다 (외부 공개용 아님).
-- AI 답변은 공고 원문 + 프로필만 근거로 하도록 지시돼 있지만, 중요한 신청 전에는 원문/원본 링크를 꼭 확인하세요.
-
-## 공개 저장소 안내
-- 현재는 로컬 프로토타입이며, README의 기본 서버 설정은 `127.0.0.1` 전용입니다. 외부 서비스로 운영되는 상태가 아닙니다.
-- `data/seed.json`의 공고는 예시이며 실제 모집 정보가 아닙니다. 실제 신청 전에는 반드시 원문과 출처를 확인하세요.
-- `ANTHROPIC_API_KEY`는 환경변수로만 설정하고 저장소에 올리지 마세요. 생성되는 `data/items.json`도 개인 실행 데이터라 저장소에서 제외합니다.
+## 공개 및 개인정보 안내
+- `data/seed.json`의 공고는 예시이며 실제 모집 정보가 아닙니다. 실제 신청 전 원문과 출처를 확인하세요.
+- 프로필/읽음 정보는 브라우저 `localStorage`에 저장됩니다. AI 기능을 켜면 질문과 프로필 일부가 Anthropic API로 전송됩니다. 민감한 개인정보는 입력하지 마세요.
+- `ANTHROPIC_API_KEY`를 설정하기 전 `SITE_PASSWORD`도 설정하세요. 실제 키와 비밀번호는 Vercel 환경변수에만 저장하고 저장소에 커밋하지 마세요.
 - 라이선스: 지정하지 않음 (열람용; 재사용 허가는 별도 확인 필요).

@@ -1,7 +1,8 @@
 node_modules/
+.vercel/
 .env
 .env.*
 !.env.example
 data/items.json
-data/items.json.tmp
-npm-debug.log*
+data/*.tmp
+*.log
