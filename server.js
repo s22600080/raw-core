@@ -64,7 +64,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { lastSync: s.lastSync, ai: !!process.env.ANTHROPIC_API_KEY, items: s.items });
     }
     if (url.pathname === '/api/sync' && req.method === 'POST') return send(res, 200, await sync());
-    if (url.pathname === '/api/chat' && req.method === 'POST') return handleChat(req, res);
+    if (url.pathname === '/api/chat' && req.method === 'POST') return await handleChat(req, res);
     if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
 
     const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).replace(/^\/+/, '');
