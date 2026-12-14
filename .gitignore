@@ -9,3 +9,5 @@ data/*.tmp
 npm-debug.log*
 *.log
 *.zip
+.vercel
+.env*
