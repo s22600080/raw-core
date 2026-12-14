@@ -19,15 +19,20 @@ function dayOffset(n) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+}
+
 function loadStore() {
   if (!fs.existsSync(ITEMS_FILE)) initFromSeed();
   try {
-    const s = JSON.parse(fs.readFileSync(ITEMS_FILE, 'utf8'));
+    const s = readJson(ITEMS_FILE);
     if (!Array.isArray(s.items)) throw new Error('bad store');
     return s;
   } catch (e) {
+    fs.renameSync(ITEMS_FILE, `${ITEMS_FILE}.corrupt-${Date.now()}`);
     initFromSeed();
-    return JSON.parse(fs.readFileSync(ITEMS_FILE, 'utf8'));
+    return readJson(ITEMS_FILE);
   }
 }
 
@@ -39,7 +44,7 @@ function saveStore(store) {
 }
 
 function initFromSeed() {
-  const seed = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'));
+  const seed = readJson(SEED_FILE);
   const now = new Date().toISOString();
   const items = seed.map((s) => {
     const { deadlineIn, collectedAgoMin, ...rest } = s;
@@ -60,6 +65,10 @@ function decode(s) {
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
 }
 function htmlToText(html) {
+  const text = stripMarkup(html);
+  return /<\/?[a-z][^>]*>/i.test(text) ? stripMarkup(text) : text;
+}
+function stripMarkup(html) {
   return decode(
     html
       .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -205,7 +214,7 @@ async function sync() {
   try {
     let sources = [];
     try {
-      sources = JSON.parse(fs.readFileSync(SOURCES_FILE, 'utf8')).filter((s) => s.enabled);
+      sources = readJson(SOURCES_FILE).filter((s) => s.enabled);
     } catch (e) {
       result.errors.push('sources.json 을 읽을 수 없습니다');
     }
