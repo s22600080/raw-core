@@ -5,3 +5,4 @@ node_modules/
 data/items.json
 data/items.json.tmp
 npm-debug.log*
+*.zip
