@@ -328,6 +328,19 @@ const GENERIC_QS = ['지원 자격이 어떻게 되나요?', '제출해야 할 �
 function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+const KEY_LS = 'rawcore.key';
+async function apiFetch(url, opts = {}, retry = true) {
+  const headers = Object.assign({}, opts.headers, { 'x-access-key': lsGet(KEY_LS, '') });
+  const r = await fetch(url, Object.assign({}, opts, { headers }));
+  if (r.status === 401 && retry) {
+    const pw = prompt('접근 비밀번호를 입력하세요');
+    if (pw === null) return r;
+    lsSet(KEY_LS, pw);
+    return apiFetch(url, opts, false);
+  }
+  return r;
+}
+
 /* ══ 상태 ══ */
 const state = {
   items: [], lastSync: null, ai: false,
@@ -541,7 +554,7 @@ async function sendMessage(text) {
   const item = state.current;
   appendMsg('user', esc(text)); setTyping(true); state.busy = true;
   try {
-    const r = await fetch('/api/chat', {
+    const r = await apiFetch('/api/chat', {
       method:'POST', headers:{ 'content-type':'application/json' },
       body: JSON.stringify({ itemId:item.id, question:text, history:state.history, profile:state.profile }),
     });
@@ -554,7 +567,7 @@ async function sendMessage(text) {
       state.history.push({ role:'user', content:text }, { role:'assistant', content:j.answer });
     }
   } catch (e) {
-    if (state.current === item) { setTyping(false); appendMsg('ai', '서버에 연결할 수 없습니다. `npm start`로 실행했는지 확인하세요.', 'err'); }
+    if (state.current === item) { setTyping(false); appendMsg('ai', '서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.', 'err'); }
   } finally {
     if (state.current === item) state.busy = false;
   }
@@ -612,14 +625,17 @@ function showBanner(msg, info) {
 
 async function loadFeed() {
   try {
-    const r = await fetch('/api/feed'); if (!r.ok) throw new Error();
+    const r = await apiFetch('/api/feed'); if (r.status === 401) { showBanner('비밀번호가 올바르지 않습니다. 새로고침 후 다시 입력하세요.'); lsSet(KEY_LS, ''); return; } if (!r.ok) throw new Error();
     const j = await r.json();
-    state.items = j.items; state.lastSync = j.lastSync; state.ai = j.ai;
-    showBanner(state.ai ? '' : 'AI 비활성: ANTHROPIC_API_KEY 환경변수를 설정하고 서버를 다시 시작하면 채팅과 자동 조건 추출이 켜집니다.', true);
+    state.items = j.items; state.lastSync = j.lastSync; state.ai = j.ai; state.persistent = j.persistent;
+    const notes = [];
+    if (!state.ai) notes.push('AI 비활성: ANTHROPIC_API_KEY 환경변수를 설정하면 채팅과 자동 조건 추출이 켜집니다.');
+    if (!state.persistent) notes.push('저장소 미연결: 지금은 예시 데이터만 보이며 수집 결과는 저장되지 않습니다. Upstash Redis를 연결하세요.');
+    showBanner(notes.join(' '), true);
     if (state.current) state.current = state.items.find((i) => i.id === state.current.id) || null;
     renderFeed();
   } catch (e) {
-    showBanner('서버에 연결할 수 없습니다. 터미널에서 `node server.js` 실행 후 http://localhost:3000 으로 접속하세요. (HTML 파일을 직접 열면 동작하지 않습니다)');
+    showBanner('서버에 연결할 수 없습니다. 배포 주소나 로컬 서버(node dev-server.js)로 접속했는지 확인하세요. (HTML 파일을 직접 열면 동작하지 않습니다)');
     renderStats();
   }
 }
@@ -628,13 +644,14 @@ async function sync() {
   const btn = $('syncBtn'); btn.disabled = true; btn.textContent = '⟳ 동기화 중...';
   const before = new Set(state.items.map((i) => i.id));
   try {
-    const r = await fetch('/api/sync', { method:'POST' });
+    const r = await apiFetch('/api/sync', { method:'POST' });
     const j = await r.json();
     await loadFeed();
     const added = state.items.filter((i) => !before.has(i.id)).length;
     const nb = $('newBadge');
     nb.style.display = added ? '' : 'none'; nb.textContent = 'NEW ' + added;
-    if (j.errors && j.errors.length) showBanner('수집 경고: ' + j.errors.join(' / '));
+    if (j.throttled) showBanner('방금 동기화되었습니다. 5분 뒤에 다시 시도하세요.', true);
+    else if (j.errors && j.errors.length) showBanner('수집 경고: ' + j.errors.join(' / '));
     else if (!j.sources) showBanner('활성화된 수집 소스가 없습니다. sources.json 에서 RSS URL을 넣고 "enabled": true 로 바꾸세요.', true);
   } catch (e) { showBanner('동기화 실패: 서버에 연결할 수 없습니다.'); }
   btn.disabled = false; btn.textContent = '⟳ SYNC';
