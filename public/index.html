@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAW-CORE</title>
+  <meta name="description" content="대학생 공고를 원문 그대로 모아 보고, 내 조건으로 필터링하며, 공고별 AI 질의를 할 수 있는 웹 앱입니다.">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
 
   :root {
     --bg:#fff; --bg2:#f7f7f7; --bg3:#f0f0f0; --border:#e5e5e5; --border2:#d0d0d0;
-    --text:#111; --text2:#555; --text3:#999; --text4:#bbb;
+    --text:#111; --text2:#555; --text3:#6e6e6e; --text4:#767676;
     --accent:#0052ff; --accent-bg:#f0f5ff; --accent2:#00c896;
     --red:#ff3b3b; --orange:#ff6b35; --yellow:#f5a623;
     --tag-job:#0052ff; --tag-scholar:#00aa78; --tag-benefit:#e05a00; --tag-notice:#888;
@@ -55,7 +56,9 @@
   .field-select { cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 8px center; }
   .checkbox-group { display:flex; flex-direction:column; gap:3px; }
   .checkbox-item { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text2); cursor:pointer; padding:2px 0; }
-  .checkbox-item input { width:13px; height:13px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .checkbox-item input { width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .checkbox-group { display:flex; flex-wrap:wrap; gap:10px 16px; }
+  .checkbox-item { padding:3px 0; }
   .tags-input-wrap { background:var(--bg); border:1px solid var(--border); padding:5px 7px; display:flex; flex-wrap:wrap; gap:4px; min-height:32px; cursor:text; }
   .tags-input-wrap:focus-within { border-color:var(--accent); }
   .tag-chip { font-size:11px; background:var(--accent-bg); color:var(--accent); border:1px solid #ccdaff; padding:1px 6px; display:flex; align-items:center; gap:4px; border-radius:2px; }
@@ -204,7 +207,7 @@
 </div>
 <div class="banner" id="banner"></div>
 
-<div class="main" id="main" data-pane="feed">
+<main class="main" id="main" data-pane="feed">
 
   <!-- PROFILE -->
   <section class="profile-panel">
@@ -216,7 +219,7 @@
       <div class="profile-section">
         <div class="profile-section-label">기본 정보</div>
         <div class="profile-field"><div class="field-label">학년</div>
-          <select class="field-select" id="p_grade">
+          <select class="field-select" id="p_grade" aria-label="학년">
             <option value="">선택</option><option value="1">1학년</option><option value="2">2학년</option>
             <option value="3">3학년</option><option value="4">4학년</option><option value="grad">대학원생</option>
           </select></div>
@@ -225,7 +228,7 @@
         <div class="profile-field"><div class="field-label">GPA (4.5 만점)</div>
           <input class="field-input" id="p_gpa" inputmode="decimal" placeholder="예: 3.8"></div>
         <div class="profile-field"><div class="field-label">소득분위</div>
-          <select class="field-select" id="p_income">
+          <select class="field-select" id="p_income" aria-label="소득분위">
             <option value="">모름/미입력</option>
             <option value="1">1구간</option><option value="2">2구간</option><option value="3">3구간</option><option value="4">4구간</option>
             <option value="5">5구간</option><option value="6">6구간</option><option value="7">7구간</option><option value="8">8구간</option>
@@ -308,7 +311,7 @@
       <button class="send-btn" id="sendBtn">전송</button>
     </div>
   </section>
-</div>
+</main>
 
 <nav class="mobile-nav" id="mobileNav">
   <button data-pane="profile">내 조건</button>
